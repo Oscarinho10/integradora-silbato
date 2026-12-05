@@ -209,17 +209,24 @@ npm run build              # tsc + Vite + PWA
 
 ```bash
 cp .env.example .env       # ajustar secretos
-docker compose up -d --build
-docker compose exec service npx prisma migrate deploy
-docker compose exec -e RUN_SEED=true service npx ts-node prisma/seed.ts
+docker compose -p silbato up -d --build
+docker compose -p silbato exec service npx prisma migrate deploy
+docker compose -p silbato exec -e RUN_SEED=true service npx ts-node prisma/seed.ts
+```
+
+Para el ambiente de test se usa el mismo compose con otro prefijo:
+
+```bash
+STACK_NAME=silbato-test docker compose -p silbato-test up -d --build
 ```
 
 - No se publican puertos de aplicación; ver [`deploy/README.md`](deploy/README.md)
-  para conectar el Nginx edge del EC2 y emitir el certificado.
+  para conectar el Nginx edge del EC2, crear las redes y emitir los certificados.
 - `Jenkinsfile` incluye etapas de instalación, pruebas, build de imágenes y
   despliegue por rama: `develop` → test, `main` → producción, con smoke tests
   contra `/api/health`.
-- Los secretos se inyectan con la credencial `silbato-env` de Jenkins.
+- Los secretos se inyectan con la credencial `silbato-env` de Jenkins. Para
+  aceptar ambos dominios, `CORS_ORIGIN` puede llevar una lista separada por comas.
 
 ---
 
