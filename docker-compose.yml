@@ -1,9 +1,9 @@
-name: silbato
+name: ${STACK_NAME:-silbato}
 
 services:
   db:
     image: mysql:8.0
-    container_name: silbato-db
+    container_name: ${STACK_NAME:-silbato}-db
     restart: unless-stopped
     command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     environment:
@@ -26,7 +26,7 @@ services:
   service:
     build:
       context: ./service
-    container_name: silbato-api
+    container_name: ${STACK_NAME:-silbato}-api
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -51,7 +51,7 @@ services:
   client:
     build:
       context: ./client
-    container_name: silbato-web
+    container_name: ${STACK_NAME:-silbato}-web
     restart: unless-stopped
     expose:
       - '80'
@@ -62,8 +62,8 @@ services:
 
 volumes:
   silbato-db-data:
-    name: silbato-db-data
+    name: ${STACK_NAME:-silbato}-db-data
 
 networks:
   silbato-net:
-    name: silbato-net
+    name: ${STACK_NAME:-silbato}-net

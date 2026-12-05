@@ -10,7 +10,6 @@ pipeline {
     environment {
         COMPOSE_PROJECT_NAME = 'silbato'
         DOCKER_BUILDKIT    = '1'
-        APP_DIR            = '/opt/silbato'
         ENV_FILE_CRED      = 'silbato-env'
     }
 
@@ -53,11 +52,7 @@ pipeline {
             steps {
                 withCredentials([file(credentialsId: env.ENV_FILE_CRED, variable: 'ENV_SOURCE')]) {
                     sh '''
-                        mkdir -p "$APP_DIR/test"
-                        cp "$ENV_SOURCE" "$APP_DIR/test/.env"
-                        cp docker-compose.yml "$APP_DIR/test/"
-                        cd "$APP_DIR/test"
-                        docker compose --env-file .env -p silbato-test up -d --build
+                        STACK_NAME=silbato-test docker compose --env-file "$ENV_SOURCE" -p silbato-test up -d --build
                         docker compose -p silbato-test exec -T service npx prisma migrate deploy
                     '''
                 }
@@ -85,11 +80,7 @@ pipeline {
             steps {
                 withCredentials([file(credentialsId: env.ENV_FILE_CRED, variable: 'ENV_SOURCE')]) {
                     sh '''
-                        mkdir -p "$APP_DIR/prod"
-                        cp "$ENV_SOURCE" "$APP_DIR/prod/.env"
-                        cp docker-compose.yml "$APP_DIR/prod/"
-                        cd "$APP_DIR/prod"
-                        docker compose --env-file .env -p silbato up -d --build
+                        STACK_NAME=silbato docker compose --env-file "$ENV_SOURCE" -p silbato up -d --build
                         docker compose -p silbato exec -T service npx prisma migrate deploy
                     '''
                 }
