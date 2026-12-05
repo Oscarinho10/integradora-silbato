@@ -1,0 +1,125 @@
+@import 'tailwindcss';
+
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/inter';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', sans-serif;
+
+  --color-pitch-50: #f0f7f2;
+  --color-pitch-100: #dbeee1;
+  --color-pitch-200: #b9dcc6;
+  --color-pitch-300: #8bc2a2;
+  --color-pitch-400: #58a17a;
+  --color-pitch-500: #37835f;
+  --color-pitch-600: #25694b;
+  --color-pitch-700: #1c543d;
+  --color-pitch-800: #174333;
+  --color-pitch-900: #0b3d2e;
+  --color-pitch-950: #04251b;
+
+  --color-lime-accent: #c9f258;
+  --color-cream: #f5f6f0;
+  --color-ink: #10201a;
+
+  --shadow-soft: 0 1px 2px rgb(16 32 26 / 0.04), 0 12px 32px -12px rgb(16 32 26 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(16 32 26 / 0.05), 0 24px 48px -20px rgb(16 32 26 / 0.35);
+
+  --radius-4xl: 2rem;
+}
+
+@layer base {
+  * {
+    border-color: color-mix(in srgb, var(--color-pitch-900) 10%, transparent);
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--color-lime-accent);
+    color: var(--color-pitch-950);
+  }
+}
+
+@layer utilities {
+  .pitch-lines {
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in srgb, #ffffff 8%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, #ffffff 8%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 44px 44px;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-pitch-900) 20%, transparent) transparent;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}

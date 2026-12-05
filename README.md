@@ -1,74 +1,248 @@
-# Silbato (nombre tentativo)
+# Silbato
 
 **La liga sigue, aunque no haya señal.**
 
-PWA para gestionar ligas amateur: torneos, equipos, jugadores, fixture, arbitraje y tablas de posiciones. El árbitro registra el partido desde el celular, incluso sin internet, y al reconectar se actualizan las tablas.
+PWA full-stack para gestionar ligas amateur: torneos, equipos, jugadores,
+fixture round-robin, planilla arbitral, tabla de posiciones y estadísticas.
+El árbitro registra goles y tarjetas desde la cancha **sin internet**; al
+recuperar la conexión, Silbato sincroniza los eventos y actualiza la tabla.
 
-## Problemática
+> Proyecto integrador 2026 · React 19 + NestJS + MySQL 8 · Docker + Jenkins + Nginx + HTTPS.
 
-Las ligas amateur suelen manejar el fixture en Excel, las plantillas por WhatsApp y las hojas de partido en papel. Eso provoca:
-
-- Resultados capturados tarde o con errores.
-- Tablas de posiciones desactualizadas.
-- Árbitros que no pueden registrar el partido si no hay señal en la cancha.
-- Duplicados y pérdida de evidencia de goles, tarjetas y alineaciones.
-
-## Solución
-
-Una sola app, con dos experiencias:
-
-- **Organizador:** crea el torneo, equipos, jugadores, genera el fixture, asigna árbitros y consulta tablas/estadísticas.
-- **Árbitro:** abre su partido, registra goles, tarjetas y sustituciones, y lo finaliza aunque esté sin conexión. Al volver la señal, todo se sincroniza.
-
-## Stack propuesto (a confirmar)
-
-| Capa | Tecnología |
-|---|---|
-| Frontend | React 19 + Vite + TypeScript + Tailwind + shadcn/ui + TanStack Query + Dexie + Workbox |
-| Backend | NestJS + Prisma + MySQL 8 + JWT + RBAC + Swagger + Jest |
-| Infra | Docker Compose + Nginx + Jenkins (test/prod) |
-
-> Alternativa: si el profesor exige Java, el backend se cambia a Spring Boot 3 / Java 21 sin tocar el frontend ni la arquitectura.
-
-## Estructura del repo
-
-```
-.
-├── client/                 # React PWA
-├── service/                # API NestJS
-├── db/                     # Migraciones y seeds
-├── deploy/
-│   ├── nginx/silbato.conf  # Bloque de Nginx para el EC2 compartido
-│   └── .env.example
-├── docs/
-│   ├── 00-scope.md
-│   ├── 01-data-model.md
-│   ├── 02-offline.md
-│   ├── 03-demo.md
-│   └── 04-api.md
-├── docker-compose.yml
-├── Jenkinsfile
-└── README.md
-```
-
-## Flujo estrella
-
-1. El organizador crea el torneo y genera el fixture.
-2. Asigna un árbitro a cada partido.
-3. El árbitro instala la PWA y descarga su partido.
-4. En la cancha, sin señal, registra los eventos y finaliza.
-5. Al reconectar, la app sincroniza y la tabla de posiciones se actualiza.
-
-## Estado
-
-- [x] Alcance, modelo de datos y flujo offline documentados.
-- [ ] Scaffold de frontend y backend.
-- [ ] Autenticación y roles.
-- [ ] Torneos, equipos, jugadores y fixture.
-- [ ] Hoja de partido y tabla de posiciones.
-- [ ] PWA offline con outbox y sincronización.
-- [ ] Docker, Jenkins y despliegue test/prod.
+---
 
 ## Demo
 
-Ver [`docs/03-demo.md`](docs/03-demo.md).
+| Rol | Correo | Contraseña | Qué puede hacer |
+|---|---|---|---|
+| Superadmin | `admin@silbato.mx` | `Admin123!` | Catálogos, usuarios y roles, todo |
+| Organizador | `organizador@silbato.mx` | `Organiza123!` | Torneos, equipos, fixture, árbitros |
+| Árbitro | `arbitro@silbato.mx` | `Arbitro123!` | Sus partidos, eventos, cierre offline |
+| Manager | `manager@silbato.mx` | `Manager123!` | Consulta de torneos y tabla |
+
+**Flujo de demo (3 min):** entra como organizador → crea un torneo → agrega
+equipos → genera el calendario → entra como árbitro → abre un partido →
+desconecta la red → registra gol y tarjeta → finaliza → reconecta → sincroniza
+→ vuelve a la tabla y ve los puntos actualizados.
+
+Guion completo en [`docs/03-demo.md`](docs/03-demo.md).
+
+---
+
+## Stack
+
+| Capa | Tecnologías |
+|---|---|
+| Frontend | React 19, Vite 8, TypeScript, Tailwind CSS 4, componentes propios estilo shadcn/ui, TanStack Query, React Router, Dexie (IndexedDB), Workbox, sonner |
+| Backend | NestJS 11, Prisma 6, MySQL 8, JWT + refresh token httpOnly, RBAC, class-validator, Swagger, Helmet, Throttler |
+| Pruebas | Jest + Testing Library de Nest, pruebas de standings, permisos y autenticación |
+| Infra | Docker multi-stage, Docker Compose, Nginx compartido, Jenkins (test/prod), DuckDNS + Let's Encrypt |
+
+---
+
+## Arquitectura
+
+```
+Navegador / PWA
+   │  HTTPS
+   ▼
+Nginx edge (EC2 compartido, 80/443)
+   ├── /        → silbato-web:80   (build estático de React)
+   └── /api/*   → silbato-api:3000 (NestJS)
+                        │
+                        ▼
+                 silbato-db:3306 (MySQL 8, red interna)
+```
+
+- El frontend usa rutas relativas `/api`, por lo que el mismo build funciona en
+  local, test y producción sin recompilar.
+- Los contenedores de aplicación no publican puertos: solo el Nginx edge
+  escucha 80/443. La base de datos nunca se expone a internet.
+- Nombres únicos (`silbato-*`, red `silbato-net`, volumen `silbato-db-data`)
+  para convivir con los proyectos de los otros integrantes del EC2.
+
+### Estructura
+
+```
+.
+├── client/                  # React + Vite + PWA
+│   ├── src/components/      # UI, layout y marca
+│   ├── src/lib/             # API, auth, Dexie, sync
+│   ├── src/pages/           # Login, panel, torneos, partido, sync, admin
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── vite.config.ts       # proxy /api + manifest + Workbox
+├── service/                 # API NestJS
+│   ├── prisma/              # schema, migraciones y seed
+│   ├── src/auth/            # login, refresh, JWT, RBAC
+│   ├── src/tournaments/     # torneos, equipos, jugadores, fixture, tabla
+│   ├── src/matches/         # planilla, eventos, cierre, marcador
+│   ├── src/sync/            # bootstrap y push idempotente
+│   ├── src/catalogs/        # CRUD de catálogos (Superadmin)
+│   ├── src/users/           # usuarios y roles (Superadmin)
+│   ├── Dockerfile
+│   └── docker-entrypoint.sh
+├── db/                      # provisión MySQL + documentación del modelo
+├── deploy/                  # Nginx del EC2 y guía de despliegue
+├── docs/                    # alcance, modelo, offline, demo y API
+├── docker-compose.yml
+├── Jenkinsfile
+└── .env.example
+```
+
+---
+
+## Modo offline (diferenciador)
+
+1. **Bootstrap**: al iniciar sesión, el cliente descarga torneos, equipos,
+   jugadores, partidos y catálogos a IndexedDB (`Dexie`). Todo partido abierto
+   queda cacheado.
+2. **Outbox**: cada evento se guarda primero en la cola local con un
+   `clientUuid` (UUID v4). El marcador se actualiza de inmediato en pantalla.
+3. **Push**: al volver la señal, `POST /api/sync/push` envía el lote. El backend
+   valida, ignora duplicados por `clientUuid` dentro de una transacción y
+   recalcula el marcador.
+4. **Idempotencia**: reintentar el envío nunca duplica goles ni tarjetas.
+5. **Cierre offline**: finalizar un partido también se encola; el estado se
+   muestra como “cierre pendiente de subir”.
+6. **Indicador**: banner y pill de conexión, contador de cambios pendientes y
+   un Centro de Sincronización con diagnóstico y acción manual.
+7. **Service Worker**: precache del shell con Workbox y `NetworkFirst` para
+   lecturas de API. La app es instalable (manifest + iconos + tema).
+
+Detalle técnico en [`docs/02-offline.md`](docs/02-offline.md).
+
+---
+
+## Roles y permisos
+
+| Acción | Superadmin | Organizador | Árbitro | Manager |
+|---|:---:|:---:|:---:|:---:|
+| Catálogos | ✅ | — | — | — |
+| Usuarios y roles | ✅ | — | — | — |
+| Crear torneos / equipos / jugadores | ✅ | ✅ | — | — |
+| Generar fixture | ✅ | ✅ | — | — |
+| Asignar árbitro / sede | ✅ | ✅ | — | — |
+| Registrar eventos | ✅ | ✅ | solo sus partidos | — |
+| Finalizar partido | ✅ | ✅ | solo sus partidos | — |
+| Consultar tabla y estadísticas | ✅ | ✅ | ✅ | ✅ |
+
+La autorización se aplica en dos capas: `RolesGuard` (rol) y validaciones de
+propiedad del partido en `MatchesService` (un árbitro no puede tocar partidos
+ajenos). Los permisos también viajan en la sesión para ocultar acciones en la UI.
+
+---
+
+## API
+
+Base: `/api` · Swagger: `/api/docs` · Health: `/api/health`
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/auth/login` | Login; access token + refresh cookie httpOnly |
+| POST | `/auth/refresh` | Rota el refresh token |
+| POST | `/auth/logout` | Revoca la sesión |
+| GET | `/auth/me` | Usuario y permisos |
+| GET/POST | `/tournaments` | Listar / crear torneos |
+| GET/PATCH | `/tournaments/:id` | Detalle / editar |
+| GET/POST | `/tournaments/:id/teams` | Equipos del torneo |
+| POST | `/tournaments/:id/fixture` | Generar round-robin |
+| GET | `/tournaments/:id/matches` | Calendario |
+| GET | `/tournaments/:id/standings` | Tabla calculada |
+| GET | `/tournaments/:id/stats` | Goleo y disciplina |
+| GET | `/teams/:id` | Equipo + plantilla |
+| POST | `/teams/:id/players` | Agregar jugador |
+| GET | `/matches` | Partidos (filtra por árbitro) |
+| GET | `/matches/:id` | Planilla completa |
+| PATCH | `/matches/:id` | Sede, árbitro, horario |
+| POST | `/matches/:id/events` | Registrar evento |
+| DELETE | `/matches/:id/events/:eventId` | Eliminar evento |
+| POST | `/matches/:id/finalize` | Cerrar partido |
+| GET | `/sync/bootstrap` | Descarga offline |
+| POST | `/sync/push` | Sincronización idempotente por lote |
+| CRUD | `/catalogs/:type` | Catálogos (Superadmin) |
+| GET/POST/PATCH | `/users`, `/roles` | Administración (Superadmin) |
+
+Contrato detallado en [`docs/04-api.md`](docs/04-api.md).
+
+---
+
+## Desarrollo local
+
+Requisitos: Node 22+, MySQL 8 en `localhost:3306`.
+
+```bash
+# 1. Base de datos
+mysql -u root -p < db/init/01-database.sql
+
+# 2. Backend
+cd service
+cp .env.example .env
+npm install
+npx prisma migrate dev
+npx prisma db seed
+npm run start:dev          # http://localhost:3100/api
+
+# 3. Frontend (otra terminal)
+cd client
+npm install
+npm run dev                # http://localhost:5173
+```
+
+Credenciales del seed: ver tabla de demo arriba.
+
+### Pruebas
+
+```bash
+cd service
+npm test                   # Jest: auth, standings, permisos
+npm run test:cov
+npm run build
+
+cd ../client
+npm run build              # tsc + Vite + PWA
+```
+
+---
+
+## Docker y despliegue
+
+```bash
+cp .env.example .env       # ajustar secretos
+docker compose up -d --build
+docker compose exec service npx prisma migrate deploy
+docker compose exec -e RUN_SEED=true service npx ts-node prisma/seed.ts
+```
+
+- No se publican puertos de aplicación; ver [`deploy/README.md`](deploy/README.md)
+  para conectar el Nginx edge del EC2 y emitir el certificado.
+- `Jenkinsfile` incluye etapas de instalación, pruebas, build de imágenes y
+  despliegue por rama: `develop` → test, `main` → producción, con smoke tests
+  contra `/api/health`.
+- Los secretos se inyectan con la credencial `silbato-env` de Jenkins.
+
+---
+
+## Estado del proyecto
+
+- [x] Alcance, modelo de datos y estrategia offline documentados.
+- [x] Scaffold React 19 + Vite + Tailwind 4 + PWA.
+- [x] Scaffold NestJS 11 + Prisma + MySQL 8.
+- [x] Login, refresh token, RBAC y 4 roles.
+- [x] Catálogos y usuarios administrables por Superadmin.
+- [x] Torneos, equipos, jugadores y fixture round-robin.
+- [x] Planilla de partido, eventos, marcador y cierre.
+- [x] Tabla de posiciones y estadísticas automáticas.
+- [x] PWA offline con outbox, idempotencia y centro de sincronización.
+- [x] Dockerfiles, Compose, Nginx y Jenkinsfile.
+- [ ] Despliegue en el EC2 compartido + HTTPS (a cargo del compañero de infraestructura).
+- [ ] Capturas finales y video de demo.
+
+## Documentación
+
+- [`docs/00-scope.md`](docs/00-scope.md) · alcance y criterios de aceptación
+- [`docs/01-data-model.md`](docs/01-data-model.md) · entidades y algoritmos
+- [`docs/02-offline.md`](docs/02-offline.md) · bootstrap, outbox y conflictos
+- [`docs/03-demo.md`](docs/03-demo.md) · guion de demostración
+- [`docs/04-api.md`](docs/04-api.md) · endpoints y convenciones
+- [`deploy/README.md`](deploy/README.md) · despliegue en el EC2 compartido

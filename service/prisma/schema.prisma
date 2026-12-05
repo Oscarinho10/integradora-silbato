@@ -1,0 +1,256 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// Seguridad
+// ============================================================
+
+model Role {
+  id          String   @id @default(uuid()) @db.Char(36)
+  code        String   @unique @db.VarChar(50)
+  name        String   @db.VarChar(100)
+  description String?  @db.VarChar(255)
+  users       User[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id                 String         @id @default(uuid()) @db.Char(36)
+  name               String         @db.VarChar(150)
+  email              String         @unique @db.VarChar(150)
+  passwordHash       String         @db.VarChar(255)
+  roleId             String         @db.Char(36)
+  active             Boolean        @default(true)
+  lastLoginAt        DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  role               Role           @relation(fields: [roleId], references: [id])
+  refreshTokens      RefreshToken[]
+  auditLogs          AuditLog[]
+  tournamentsCreated Tournament[]   @relation("TournamentCreator")
+  matchesRefereed    Match[]        @relation("RefereeMatches")
+  eventsCreated      MatchEvent[]   @relation("EventCreator")
+  sanctionsCreated   Sanction[]     @relation("SanctionCreator")
+
+  @@index([roleId])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Char(36)
+  userId    String    @db.Char(36)
+  tokenHash String    @unique @db.VarChar(128)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Char(36)
+  userId    String?  @db.Char(36)
+  action    String   @db.VarChar(100)
+  entity    String   @db.VarChar(100)
+  entityId  String?  @db.Char(36)
+  payload   Json?
+  ip        String?  @db.VarChar(45)
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+// ============================================================
+// Catálogos
+// ============================================================
+
+model Category {
+  id          String       @id @default(uuid()) @db.Char(36)
+  name        String       @unique @db.VarChar(100)
+  description String?      @db.VarChar(255)
+  active      Boolean      @default(true)
+  tournaments Tournament[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Venue {
+  id        String   @id @default(uuid()) @db.Char(36)
+  name      String   @db.VarChar(150)
+  address   String?  @db.VarChar(255)
+  city      String?  @db.VarChar(100)
+  active    Boolean  @default(true)
+  matches   Match[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EventType {
+  id        String       @id @default(uuid()) @db.Char(36)
+  code      String       @unique @db.VarChar(50)
+  name      String       @db.VarChar(100)
+  active    Boolean      @default(true)
+  events    MatchEvent[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model MatchStatus {
+  id        String   @id @default(uuid()) @db.Char(36)
+  code      String   @unique @db.VarChar(50)
+  name      String   @db.VarChar(100)
+  active    Boolean  @default(true)
+  matches   Match[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SanctionType {
+  id        String     @id @default(uuid()) @db.Char(36)
+  code      String     @unique @db.VarChar(50)
+  name      String     @db.VarChar(100)
+  active    Boolean    @default(true)
+  sanctions Sanction[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+// ============================================================
+// Liga
+// ============================================================
+
+model Tournament {
+  id          String    @id @default(uuid()) @db.Char(36)
+  name        String    @db.VarChar(150)
+  season      String    @db.VarChar(50)
+  categoryId  String    @db.Char(36)
+  format      String    @default("round_robin") @db.VarChar(50)
+  startDate   DateTime
+  endDate     DateTime?
+  status      String    @default("active") @db.VarChar(30)
+  createdById String    @db.Char(36)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  category    Category  @relation(fields: [categoryId], references: [id])
+  createdBy   User      @relation("TournamentCreator", fields: [createdById], references: [id])
+  teams       Team[]
+  matches     Match[]
+
+  @@index([status])
+  @@index([categoryId])
+}
+
+model Team {
+  id           String       @id @default(uuid()) @db.Char(36)
+  tournamentId String       @db.Char(36)
+  name         String       @db.VarChar(100)
+  shortName    String?      @db.VarChar(20)
+  color        String?      @db.VarChar(20)
+  coachName    String?      @db.VarChar(150)
+  contact      String?      @db.VarChar(150)
+  logoUrl      String?      @db.VarChar(255)
+  active       Boolean      @default(true)
+  deletedAt    DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  tournament   Tournament   @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  players      Player[]
+  homeMatches  Match[]      @relation("HomeTeam")
+  awayMatches  Match[]      @relation("AwayTeam")
+  events       MatchEvent[]
+
+  @@unique([tournamentId, name])
+  @@index([tournamentId])
+}
+
+model Player {
+  id           String       @id @default(uuid()) @db.Char(36)
+  teamId       String       @db.Char(36)
+  firstName    String       @db.VarChar(100)
+  lastName     String       @db.VarChar(100)
+  birthdate    DateTime?
+  jerseyNumber Int?
+  position     String?      @db.VarChar(50)
+  active       Boolean      @default(true)
+  deletedAt    DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  events       MatchEvent[]
+  sanctions    Sanction[]
+
+  @@index([teamId])
+}
+
+model Match {
+  id           String       @id @default(uuid()) @db.Char(36)
+  tournamentId String       @db.Char(36)
+  round        Int
+  homeTeamId   String       @db.Char(36)
+  awayTeamId   String       @db.Char(36)
+  venueId      String?      @db.Char(36)
+  scheduledAt  DateTime
+  statusId     String       @db.Char(36)
+  homeScore    Int          @default(0)
+  awayScore    Int          @default(0)
+  refereeId    String?      @db.Char(36)
+  finalizedAt  DateTime?
+  version      Int          @default(1)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  tournament   Tournament   @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  homeTeam     Team         @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeam     Team         @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  venue        Venue?       @relation(fields: [venueId], references: [id])
+  status       MatchStatus  @relation(fields: [statusId], references: [id])
+  referee      User?        @relation("RefereeMatches", fields: [refereeId], references: [id])
+  events       MatchEvent[]
+
+  @@index([tournamentId, round])
+  @@index([scheduledAt])
+  @@index([refereeId])
+}
+
+model MatchEvent {
+  id          String    @id @default(uuid()) @db.Char(36)
+  matchId     String    @db.Char(36)
+  teamId      String    @db.Char(36)
+  playerId    String?   @db.Char(36)
+  eventTypeId String    @db.Char(36)
+  minute      Int
+  notes       String?   @db.VarChar(255)
+  clientUuid  String    @unique @db.Char(36)
+  createdById String    @db.Char(36)
+  createdAt   DateTime  @default(now())
+  match       Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  team        Team      @relation(fields: [teamId], references: [id])
+  player      Player?   @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  eventType   EventType @relation(fields: [eventTypeId], references: [id])
+  createdBy   User      @relation("EventCreator", fields: [createdById], references: [id])
+
+  @@index([matchId])
+  @@index([playerId])
+}
+
+model Sanction {
+  id               String       @id @default(uuid()) @db.Char(36)
+  playerId         String       @db.Char(36)
+  sanctionTypeId   String       @db.Char(36)
+  matchesSuspended Int          @default(0)
+  reason           String?      @db.VarChar(255)
+  createdById      String       @db.Char(36)
+  createdAt        DateTime     @default(now())
+  player           Player       @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  sanctionType     SanctionType @relation(fields: [sanctionTypeId], references: [id])
+  createdBy        User         @relation("SanctionCreator", fields: [createdById], references: [id])
+
+  @@index([playerId])
+}
