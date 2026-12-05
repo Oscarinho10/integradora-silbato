@@ -91,7 +91,7 @@ export default function App() {
         <Route path="/torneos/:id" element={<TournamentDetailPage />} />
         <Route path="/partidos" element={<MatchesPage />} />
         <Route path="/partidos/:id" element={<MatchPage />} />
-        <Route path="/sync" element={<SyncPage />} />
+        <Route path="/sincronizacion" element={<SyncPage />} />
 
         <Route element={<RequireRole roles={['superadmin']} />}>
           <Route path="/admin/catalogos" element={<AdminCatalogsPage />} />

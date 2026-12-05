@@ -33,7 +33,7 @@ const NAV: NavItem[] = [
   { to: '/', label: 'Panel', icon: LayoutDashboard, end: true },
   { to: '/torneos', label: 'Torneos', icon: Trophy },
   { to: '/partidos', label: 'Partidos', icon: CalendarDays },
-  { to: '/sync', label: 'Sincronización', icon: RefreshCw },
+  { to: '/sincronizacion', label: 'Sincronización', icon: RefreshCw },
   { to: '/admin/catalogos', label: 'Catálogos', icon: BookOpen, roles: ['superadmin'] },
   { to: '/admin/usuarios', label: 'Usuarios', icon: Users, roles: ['superadmin'] },
 ]
@@ -80,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <item.icon className="size-[18px] shrink-0" />
           <span className="flex-1">{item.label}</span>
-          {item.to === '/sync' && pending > 0 ? (
+          {item.to === '/sincronizacion' && pending > 0 ? (
             <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold">
               {pending}
             </span>

@@ -121,7 +121,7 @@ Además:
 
 - Banner en la hoja de partido: “Estás trabajando offline; los eventos se guardarán en el dispositivo.”
 - Toast al recuperar conexión: “3 cambios sincronizados.”
-- Página `/sync` con historial y pendientes.
+- Página `/sincronizacion` con historial y pendientes.
 
 ## 6. Autenticación offline
 

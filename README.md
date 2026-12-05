@@ -29,6 +29,23 @@ Guion completo en [`docs/03-demo.md`](docs/03-demo.md).
 
 ---
 
+## Capturas
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" width="49%" alt="Panel con próximo partido, tabla y goleadores" />
+  <img src="docs/screenshots/match-offline.png" width="49%" alt="Planilla de partido funcionando sin conexión" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/tournaments.png" width="49%" alt="Torneos y calendario" />
+  <img src="docs/screenshots/sync.png" width="49%" alt="Centro de sincronización offline" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/admin.png" width="49%" alt="Catálogos administrados por el Superadmin" />
+  <img src="docs/screenshots/mobile-match.png" width="28%" alt="Planilla de partido en móvil" />
+</p>
+
+---
+
 ## Stack
 
 | Capa | Tecnologías |
@@ -243,7 +260,8 @@ STACK_NAME=silbato-test docker compose -p silbato-test up -d --build
 - [x] PWA offline con outbox, idempotencia y centro de sincronización.
 - [x] Dockerfiles, Compose, Nginx y Jenkinsfile.
 - [ ] Despliegue en el EC2 compartido + HTTPS (a cargo del compañero de infraestructura).
-- [ ] Capturas finales y video de demo.
+- [x] Capturas finales en el README.
+- [ ] Video de demo.
 
 ## Documentación
 

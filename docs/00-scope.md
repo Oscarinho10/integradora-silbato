@@ -66,7 +66,7 @@ Todos con CRUD, activación/desactivación y auditoría.
 | `/matches/:id` | Hoja de partido (árbitro/organizador) |
 | `/admin/users` | Usuarios y roles |
 | `/admin/catalogs` | Catálogos |
-| `/sync` | Sync Center |
+| `/sincronizacion` | Sync Center |
 | `/profile` | Perfil, tema, instalación |
 
 ## 7. Criterios de aceptación
