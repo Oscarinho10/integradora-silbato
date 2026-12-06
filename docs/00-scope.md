@@ -92,7 +92,7 @@ Todos con CRUD, activación/desactivación y auditoría.
 | 2+ roles | SuperAdmin, Organizador, Árbitro, Manager, Público |
 | UI/UX | Design system, responsive, dark mode, accesibilidad AA |
 | 3 proyectos del equipo | Cada quien su repo con front+back; uno solo de ellos es Silbato |
-| Pipelines test/prod | Jenkins multibranch por repo, `develop` → test, `main` → prod |
+| Pipelines test/prod | Jenkins multibranch: `test` despliega test y `prod` despliega producción; `develop` y `main` validan |
 | HTTPS | Nginx + certbot + HSTS |
 | No reciclar | Producto, código e historial nuevos |
 | Historial creíble | Commits convencionales, ramas por feature, PRs y tags |

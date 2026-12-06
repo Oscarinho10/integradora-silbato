@@ -1,7 +1,7 @@
 # Base de datos · Silbato
 
-El esquema vive en [`../service/prisma/schema.prisma`](../service/prisma/schema.prisma)
-y las migraciones versionadas en [`../service/prisma/migrations`](../service/prisma/migrations).
+El esquema vive en [`../../service/prisma/schema.prisma`](../../service/prisma/schema.prisma)
+y las migraciones versionadas en [`../../service/prisma/migrations`](../../service/prisma/migrations).
 Prisma es la única fuente de verdad para no mantener dos definiciones del modelo.
 
 ## Crear la base local
