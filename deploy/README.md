@@ -46,7 +46,7 @@ Si el equipo acuerda **un solo MySQL compartido** en el EC2:
 1. Cambia `DATABASE_URL` en la credencial para apuntar al host compartido.
 2. Elimina el servicio `db` y el `depends_on` del servicio `service` en
    `docker-compose.yml` (o usa un archivo override acordado con el equipo).
-3. Crea la base `silbato` y el usuario con `db/init/01-database.sql`.
+3. Crea la base `silbato` y el usuario con `deploy/db/init/01-database.sql`.
 
 ## 2. Levantar el stack
 
@@ -97,10 +97,12 @@ sudo certbot --nginx -d test-silbato.duckdns.org
 
 El flujo del equipo es `develop → test → main → prod`:
 
-1. Merge a `develop`: Jenkins corre install, tests, build, levanta
-   `silbato-test` y hace smoke test en `https://test-silbato.duckdns.org/api/health`.
-2. Validación manual del ambiente de test.
-3. Merge a `main`: Jenkins levanta `silbato` y hace smoke test en
+1. Merge a `develop`: Jenkins corre install, tests y build (integración).
+2. Merge de `develop` a `test`: Jenkins levanta `silbato-test` y hace smoke
+   test en `https://test-silbato.duckdns.org/api/health`.
+3. Validación manual del ambiente de test.
+4. Merge de `test` a `main`: Jenkins valida instalación, tests y build.
+5. Merge de `main` a `prod`: Jenkins levanta `silbato` y hace smoke test en
    `https://silbato.duckdns.org/api/health`.
 
 Credencial requerida en Jenkins:

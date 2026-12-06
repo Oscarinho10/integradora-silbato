@@ -190,7 +190,7 @@ Requisitos: Node 22+, MySQL 8 en `localhost:3306`.
 
 ```bash
 # 1. Base de datos
-mysql -u root -p < db/init/01-database.sql
+mysql -u root -p < deploy/db/init/01-database.sql
 
 # 2. Backend
 cd service
@@ -240,10 +240,21 @@ STACK_NAME=silbato-test docker compose -p silbato-test up -d --build
 - No se publican puertos de aplicación; ver [`deploy/README.md`](deploy/README.md)
   para conectar el Nginx edge del EC2, crear las redes y emitir los certificados.
 - `Jenkinsfile` incluye etapas de instalación, pruebas, build de imágenes y
-  despliegue por rama: `develop` → test, `main` → producción, con smoke tests
-  contra `/api/health`.
+  despliegue por rama: `develop` y `main` validan; `test` despliega el ambiente
+  de pruebas y `prod` despliega producción, con smoke tests contra `/api/health`.
 - Los secretos se inyectan con la credencial `silbato-env` de Jenkins. Para
   aceptar ambos dominios, `CORS_ORIGIN` puede llevar una lista separada por comas.
+
+### Ramas
+
+| Rama | Propósito | Jenkins |
+|---|---|---|
+| `main` | Versión estable / entrega | valida install, tests y build |
+| `develop` | Integración de features | valida install, tests y build |
+| `test` | Ambiente de pruebas en el EC2 | despliega `silbato-test` + smoke test |
+| `prod` | Ambiente productivo | despliega `silbato` + smoke test |
+
+Flujo: `develop → test → main → prod`.
 
 ---
 

@@ -48,7 +48,7 @@ pipeline {
         }
 
         stage('Deploy · test') {
-            when { branch 'develop' }
+            when { branch 'test' }
             steps {
                 withCredentials([file(credentialsId: env.ENV_FILE_CRED, variable: 'ENV_SOURCE')]) {
                     sh '''
@@ -60,7 +60,7 @@ pipeline {
         }
 
         stage('Smoke test · test') {
-            when { branch 'develop' }
+            when { branch 'test' }
             steps {
                 sh '''
                     for i in $(seq 1 20); do
@@ -76,7 +76,7 @@ pipeline {
         }
 
         stage('Deploy · producción') {
-            when { branch 'main' }
+            when { branch 'prod' }
             steps {
                 withCredentials([file(credentialsId: env.ENV_FILE_CRED, variable: 'ENV_SOURCE')]) {
                     sh '''
@@ -88,7 +88,7 @@ pipeline {
         }
 
         stage('Smoke test · producción') {
-            when { branch 'main' }
+            when { branch 'prod' }
             steps {
                 sh '''
                     for i in $(seq 1 20); do
