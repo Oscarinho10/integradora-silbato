@@ -1,0 +1,80 @@
+name: silbato
+
+services:
+  service:
+    build:
+      context: ./service
+    image: silbato-backend:${IMAGE_TAG:-latest}
+    mem_limit: 320m
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: mysql://${MYSQL_USER:?Define MYSQL_USER in silbato-env}:${MYSQL_PASSWORD:?Define MYSQL_PASSWORD in silbato-env}@shared-mysql:3306/${MYSQL_DATABASE:-silbato}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Define JWT_ACCESS_SECRET in silbato-env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Define JWT_REFRESH_SECRET in silbato-env}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-8h}
+      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-7d}
+      CORS_ORIGIN: ${CORS_ORIGIN:?Define CORS_ORIGIN in silbato-env}
+      COOKIE_NAME: ${COOKIE_NAME:-silbato_refresh}
+      COOKIE_PATH: ${COOKIE_PATH:-/front3/api/auth}
+      RUN_SEED: ${RUN_SEED:-false}
+      SEED_SUPERADMIN_NAME: ${SEED_SUPERADMIN_NAME:-}
+      SEED_SUPERADMIN_EMAIL: ${SEED_SUPERADMIN_EMAIL:-}
+      SEED_SUPERADMIN_PASSWORD: ${SEED_SUPERADMIN_PASSWORD:-}
+      SEED_ORGANIZER_EMAIL: ${SEED_ORGANIZER_EMAIL:-}
+      SEED_ORGANIZER_PASSWORD: ${SEED_ORGANIZER_PASSWORD:-}
+      SEED_REFEREE_EMAIL: ${SEED_REFEREE_EMAIL:-}
+      SEED_REFEREE_PASSWORD: ${SEED_REFEREE_PASSWORD:-}
+      SEED_MANAGER_EMAIL: ${SEED_MANAGER_EMAIL:-}
+      SEED_MANAGER_PASSWORD: ${SEED_MANAGER_PASSWORD:-}
+    expose:
+      - "3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      edge:
+        aliases:
+          - silbato-backend
+      shared-db:
+
+  client:
+    build:
+      context: ./client
+      args:
+        VITE_BASE_PATH: /front3/
+        VITE_API_BASE_URL: /front3/api
+    image: silbato-frontend:${IMAGE_TAG:-latest}
+    mem_limit: 48m
+    restart: unless-stopped
+    depends_on:
+      service:
+        condition: service_healthy
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      edge:
+        aliases:
+          - silbato-frontend
+
+networks:
+  edge:
+    name: edge
+    external: true
+  shared-db:
+    name: shared-db
+    external: true
