@@ -30,25 +30,21 @@ const USERS = [
   {
     name: 'Ana Ríos',
     email: 'admin@silbato.mx',
-    password: 'Admin123!',
     role: 'superadmin',
   },
   {
     name: 'Luis Ortega',
     email: 'organizador@silbato.mx',
-    password: 'Organiza123!',
     role: 'organizer',
   },
   {
     name: 'Marco Díaz',
     email: 'arbitro@silbato.mx',
-    password: 'Arbitro123!',
     role: 'referee',
   },
   {
     name: 'Sofía Vega',
     email: 'manager@silbato.mx',
-    password: 'Manager123!',
     role: 'manager',
   },
 ];
@@ -222,11 +218,16 @@ async function main() {
 
   const users = new Map<string, string>();
   for (const user of USERS) {
+    const roleEnv = user.role.toUpperCase();
+    const seedPassword = process.env[`SEED_${roleEnv}_PASSWORD`];
+    if (!seedPassword || seedPassword.length < 12) {
+      throw new Error(`Define SEED_${roleEnv}_PASSWORD (mínimo 12 caracteres) para seed.`);
+    }
     const created = await prisma.user.create({
       data: {
-        name: user.name,
-        email: user.email,
-        passwordHash: await hash(user.password, 10),
+        name: process.env[`SEED_${roleEnv}_NAME`] || user.name,
+        email: process.env[`SEED_${roleEnv}_EMAIL`] || user.email,
+        passwordHash: await hash(seedPassword, 10),
         roleId: roles.get(user.role)!,
       },
     });
