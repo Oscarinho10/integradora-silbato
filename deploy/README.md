@@ -2,7 +2,8 @@
 
 Este proyecto convive con TaskPilot y Cronos detrás del Nginx edge del EC2.
 Producción se publica en `/front3/` y `/front3/api/` del dominio compartido.
-El stack `silbato-test` es aislado y no publica puertos del host.
+El stack `silbato-test` es aislado, usa una base MySQL propia y Jenkins lo elimina
+al terminar la validación; no publica puertos del host.
 
 ## Convenciones
 

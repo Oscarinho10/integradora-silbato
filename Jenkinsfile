@@ -192,6 +192,20 @@ pipeline {
     }
 
     post {
+        always {
+            script {
+                if (ambiente() == 'test') {
+                    withCredentials([file(credentialsId: 'silbato-test-env', variable: 'ENV_SOURCE')]) {
+                        sh '''
+                            docker compose --project-name silbato-test \
+                                --file docker-compose.yml \
+                                --env-file "$ENV_SOURCE" \
+                                down --volumes --remove-orphans || true
+                        '''
+                    }
+                }
+            }
+        }
         success {
             echo "Silbato terminó correctamente desde ${ramaActual()} (${env.GIT_COMMIT})."
         }
