@@ -515,9 +515,10 @@ async function main() {
     femRotation.splice(0, femRotation.length, femFixed, ...femRest);
   }
 
-  console.log('Listo. Credenciales de demo:');
+  console.log('Listo. Usuarios de demo (contraseñas en SEED_*_PASSWORD):');
   for (const user of USERS) {
-    console.log(`  ${user.role.padEnd(11)} ${user.email} / ${user.password}`);
+    const email = process.env[`SEED_${user.role.toUpperCase()}_EMAIL`] || user.email;
+    console.log(`  ${user.role.padEnd(11)} ${email}`);
   }
 }
 
