@@ -63,9 +63,6 @@ services:
       args:
         VITE_BASE_PATH: /
         VITE_API_BASE_URL: /api
-      args:
-        VITE_BASE_PATH: /
-        VITE_API_BASE_URL: /api
     container_name: ${STACK_NAME:-silbato}-web
     restart: unless-stopped
     expose:
