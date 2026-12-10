@@ -73,7 +73,7 @@ function NotFound() {
           href="/"
           className="mt-4 inline-flex rounded-full bg-pitch-900 px-5 py-2.5 text-sm font-medium text-white"
         >
-          Volver al panel
+          Volver al panel de control
         </a>
       </div>
     </div>
