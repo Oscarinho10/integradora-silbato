@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Lock, Mail, MoveRight, WifiOff } from 'lucide-react'
+import { Eye, EyeOff, Lock, Mail, MoveRight } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Logo } from '@/components/brand/logo'
@@ -48,84 +48,7 @@ export function LoginPage() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      <section className="relative hidden overflow-hidden bg-pitch-950 p-10 text-white lg:flex lg:flex-col xl:p-14">
-        <div className="pitch-lines absolute inset-0 opacity-70" aria-hidden />
-        <div
-          className="absolute -right-24 top-1/4 size-80 rounded-full bg-lime-accent/15 blur-3xl"
-          aria-hidden
-        />
-        <div
-          className="absolute -bottom-32 -left-20 size-96 rounded-full bg-pitch-500/20 blur-3xl"
-          aria-hidden
-        />
-
-        <div className="relative">
-          <Logo light />
-        </div>
-
-        <div className="relative mt-auto max-w-xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-lime-accent">
-            <span className="animate-pulse-dot size-1.5 rounded-full bg-lime-accent" />
-            Arbitraje sin señal
-          </span>
-          <h1 className="mt-5 text-balance font-display text-5xl font-bold leading-[1.02] tracking-tight xl:text-6xl">
-            El silbato
-            <br />
-            no se apaga.
-          </h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-white/60">
-            Registra goles, tarjetas y resultados desde la cancha. Silbato
-            guarda todo en el dispositivo y actualiza la tabla al recuperar
-            conexión.
-          </p>
-
-          <div className="mt-8 grid max-w-lg grid-cols-3 gap-3">
-            {[
-              ['100%', 'Offline'],
-              ['0', 'Papel'],
-              ['1', 'Tabla viva'],
-            ].map(([value, label]) => (
-              <div
-                key={label}
-                className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3.5 backdrop-blur-sm"
-              >
-                <p className="font-display text-2xl font-bold text-lime-accent">
-                  {value}
-                </p>
-                <p className="mt-0.5 text-[11px] uppercase tracking-wider text-white/45">
-                  {label}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="relative mt-10 rounded-2xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-widest text-white/40">
-            <span>Jornada 01 · En vivo</span>
-            <span className="flex items-center gap-1.5 text-lime-accent">
-              <WifiOff className="size-3" /> sin señal
-            </span>
-          </div>
-          <div className="mt-3 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl bg-blue-600 text-[10px] font-bold">
-                CON
-              </span>
-              <span className="text-sm font-medium">Cóndores</span>
-            </div>
-            <span className="font-display text-2xl font-bold tracking-widest">
-              2 – 1
-            </span>
-            <div className="flex items-center gap-2.5">
-              <span className="text-sm font-medium">Zacapu</span>
-              <span className="grid size-9 place-items-center rounded-xl bg-red-600 text-[10px] font-bold">
-                ZAC
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <section className="hidden bg-pitch-950 lg:block" aria-hidden />
 
       <section className="flex items-center justify-center bg-cream px-4 py-10 sm:px-8">
         <div className="w-full max-w-md">
