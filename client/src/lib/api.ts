@@ -3,9 +3,10 @@ import type { AuthUser } from './types'
 
 const ACCESS_KEY = 'silbato.access'
 const USER_KEY = 'silbato.user'
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
 
 export const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   withCredentials: true,
   timeout: 12000,
 })
@@ -48,7 +49,7 @@ async function refreshAccessToken(): Promise<string | null> {
   if (!refreshing) {
     refreshing = axios
       .post<{ accessToken: string; user: AuthUser }>(
-        '/api/auth/refresh',
+        `${API_BASE_URL}/auth/refresh`,
         {},
         { withCredentials: true },
       )

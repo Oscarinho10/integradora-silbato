@@ -7,16 +7,16 @@ services:
     restart: unless-stopped
     command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-silbato}
-      MYSQL_USER: ${MYSQL_USER:-silbato}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-silbato}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-silbato_root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?Define MYSQL_DATABASE in silbato-test-env}
+      MYSQL_USER: ${MYSQL_USER:?Define MYSQL_USER in silbato-test-env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD in silbato-test-env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Define MYSQL_ROOT_PASSWORD in silbato-test-env}
     volumes:
       - silbato-db-data:/var/lib/mysql
     expose:
       - '3306'
     healthcheck:
-      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-u', 'root', '-p${MYSQL_ROOT_PASSWORD:-silbato_root}']
+      test: ['CMD-SHELL', 'mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent']
       interval: 10s
       timeout: 5s
       retries: 12
@@ -31,15 +31,24 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: mysql://${MYSQL_USER:-silbato}:${MYSQL_PASSWORD:-silbato}@db:3306/${MYSQL_DATABASE:-silbato}
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      DATABASE_URL: mysql://${MYSQL_USER:?Define MYSQL_USER in silbato-test-env}:${MYSQL_PASSWORD:?Define MYSQL_PASSWORD in silbato-test-env}@db:3306/${MYSQL_DATABASE:?Define MYSQL_DATABASE in silbato-test-env}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Define JWT_ACCESS_SECRET in silbato-test-env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Define JWT_REFRESH_SECRET in silbato-test-env}
       JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-8h}
       JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-7d}
       CORS_ORIGIN: ${CORS_ORIGIN}
       COOKIE_NAME: ${COOKIE_NAME:-silbato_refresh}
       COOKIE_PATH: ${COOKIE_PATH:-/api/auth}
       RUN_SEED: ${RUN_SEED:-false}
+      SEED_SUPERADMIN_NAME: ${SEED_SUPERADMIN_NAME:-}
+      SEED_SUPERADMIN_EMAIL: ${SEED_SUPERADMIN_EMAIL:-}
+      SEED_SUPERADMIN_PASSWORD: ${SEED_SUPERADMIN_PASSWORD:-}
+      SEED_ORGANIZER_EMAIL: ${SEED_ORGANIZER_EMAIL:-}
+      SEED_ORGANIZER_PASSWORD: ${SEED_ORGANIZER_PASSWORD:-}
+      SEED_REFEREE_EMAIL: ${SEED_REFEREE_EMAIL:-}
+      SEED_REFEREE_PASSWORD: ${SEED_REFEREE_PASSWORD:-}
+      SEED_MANAGER_EMAIL: ${SEED_MANAGER_EMAIL:-}
+      SEED_MANAGER_PASSWORD: ${SEED_MANAGER_PASSWORD:-}
     expose:
       - '3000'
     depends_on:
@@ -51,6 +60,9 @@ services:
   client:
     build:
       context: ./client
+      args:
+        VITE_BASE_PATH: /
+        VITE_API_BASE_URL: /api
     container_name: ${STACK_NAME:-silbato}-web
     restart: unless-stopped
     expose:
